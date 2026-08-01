@@ -3,30 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Redirecting to NFC Tools...</title>
+    <title>Opening NFC Tools...</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 50px; background-color: #f4f4f9; }
+        .btn { display: inline-block; padding: 15px 30px; background-color: #007bff; color: white; text-decoration: none; border-radius: 8px; font-size: 18px; font-weight: bold; margin-top: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn:active { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <h2>Opening NFC Tools...</h2>
+    <p>If nothing happens automatically, tap the button below:</p>
+    
+    <a id="redirectBtn" class="btn" href="https://play.google.com/store/apps/details?id=com.wakdev.wdnfc">Open App / Store</a>
+
     <script>
         window.onload = function() {
             const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+            const btn = document.getElementById('redirectBtn');
+            let redirectUrl = "";
 
             // iOS routing
             if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
-                // Opens the App Store page for NFC Tools (iOS intercepts this natively)
-                window.location.replace("https://apps.apple.com/app/nfc-tools/id1252962749");
+                redirectUrl = "https://apps.apple.com/app/nfc-tools/id1252962749";
             } 
             // Android routing
             else if (/android/i.test(userAgent)) {
-                // Chrome Intent: Opens the app directly if installed, 
-                // otherwise automatically falls back to the Play Store.
-                window.location.replace("intent://#Intent;package=com.wakdev.wdnfc;end");
+                // This intent tells Android: "Open the app, but if it fails, open this Play Store URL instead."
+                redirectUrl = "intent://#Intent;package=com.wakdev.wdnfc;S.browser_fallback_url=https://play.google.com/store/apps/details?id=com.wakdev.wdnfc;end";
             } 
             // Desktop / Fallback
             else {
-                window.location.replace("https://play.google.com/store/apps/details?id=com.wakdev.wdnfc");
+                redirectUrl = "https://play.google.com/store/apps/details?id=com.wakdev.wdnfc";
             }
+
+            // Bind the correct URL to the button
+            btn.href = redirectUrl;
+
+            // Attempt automatic redirect after a tiny delay to help bypass some pop-up blockers
+            setTimeout(() => {
+                window.location.href = redirectUrl;
+            }, 300);
         };
     </script>
-</head>
-<body>
-    <p>Redirecting you to NFC Tools...</p>
 </body>
 </html>
